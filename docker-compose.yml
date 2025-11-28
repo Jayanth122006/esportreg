@@ -1,49 +1,36 @@
 services:
-  # Database Service (PostgreSQL)
-  db:
-    image: postgres:16-alpine
-    container_name: postgres_db
+
+  postgres:
+    image: postgres:15
+    container_name: esports-db
     environment:
-      POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-2006}
-      POSTGRES_DB: auth_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 2006
+      POSTGRES_DB: esportsdb
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    # Healthcheck to ensure the database is ready before other services start
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d auth_db"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - pgdata:/var/lib/postgresql/data
 
-  # Backend Service (Spring Boot)
   backend:
-    build:
-      context: ./auth-service
-    container_name: spring_backend
+    build: ./auth-service
+    container_name: esports-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/esportsdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 2006
     depends_on:
-      db:
-        condition: service_healthy # <-- WAITS for the database to be ready
+      - postgres
     ports:
       - "8080:8080"
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/auth_db
-      - SPRING_DATASOURCE_USERNAME=${DB_USER:-postgres}
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:-2006}
 
-  # Frontend Service (React + Nginx)
   frontend:
-    build:
-      # IMPORTANT: Make sure this path matches your frontend folder name
-      context: ./esports-frontend-master
-    container_name: react_frontend
+    build: ./esports-frontend-master
+    container_name: esports-frontend
     ports:
-      - "5173:80" # Maps your local port 5173 to the container's port 80
+      - "4173:80"
     depends_on:
       - backend
 
 volumes:
-  postgres_data:
-
+  pgdata:

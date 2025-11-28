@@ -5,14 +5,12 @@ import Eclogo from "../assets/sportsPageImgs/esportlogo.png";
 import Loginpgaeimg from "../assets/sportsPageImgs/loginpageimg.png";
 
 export default function Signup() {
-  // --- State to hold user input ---
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const navigate = useNavigate();
 
-  // --- Function to handle form submission ---
   const handleSignup = async (e) => {
     e.preventDefault();
 
@@ -22,7 +20,10 @@ export default function Signup() {
     }
 
     try {
-      const response = await axios.post("http://localhost:8080/api/auth/signup", {
+      // 🔥 Kubernetes internal proxy — WORKS FROM BROWSER
+      const API = "/api/auth/signup";
+
+      const response = await axios.post(API, {
         username,
         email,
         password,
@@ -30,18 +31,20 @@ export default function Signup() {
 
       console.log("Signup successful:", response.data);
       alert("Account created successfully! Please log in.");
-      navigate("/auth/login"); // Redirect to login page on success
+      navigate("/auth/login");
 
     } catch (error) {
       console.error("Signup failed:", error);
-      const errorMessage = error.response ? error.response.data : "Signup failed! The server is not responding.";
+      const errorMessage = error.response
+        ? error.response.data
+        : "Signup failed! The server is not responding.";
       alert(errorMessage);
     }
   };
 
   return (
     <div className="main-container">
-      <style>{/* All your CSS from the component is here */ `
+      <style>{`
         .main-container { display: flex; min-height: 100vh; width: 100vw; overflow: hidden; background: #000; color: #E0E0E0; font-family: "Inter", sans-serif; }
         .left-panel { flex: 1; position: relative; background: #121212; overflow: hidden; }
         .slideshow-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 1; transition: opacity 1s ease-in-out; }
@@ -59,31 +62,42 @@ export default function Signup() {
         .link { color: #F0F0F0; font-weight: bold; text-decoration: none; margin-left: 5px; cursor: pointer; }
         .link:hover { text-decoration: underline; }
       `}</style>
+
       <div className="left-panel">
         <img className="slideshow-image" src={Loginpgaeimg} alt="Esports background" />
       </div>
+
       <div className="right-panel">
         <div className="auth-card">
           <div className="logo-container">
             <img className="logo" src={Eclogo} alt="Circular Logo" />
           </div>
-           {/* The form now has logic attached */}
+
           <form onSubmit={handleSignup}>
             <h2 className="title">Create Account</h2>
-            <input className="input" type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
-            <input className="input" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <input className="input" type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-            <input className="input" type="password" placeholder="Confirm Password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+
+            <input className="input" type="text" placeholder="Username"
+              value={username} onChange={(e) => setUsername(e.target.value)} required />
+
+            <input className="input" type="email" placeholder="Email"
+              value={email} onChange={(e) => setEmail(e.target.value)} required />
+
+            <input className="input" type="password" placeholder="Password"
+              value={password} onChange={(e) => setPassword(e.target.value)} required />
+
+            <input className="input" type="password" placeholder="Confirm Password"
+              value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+
             <button className="button" type="submit">Sign Up</button>
+
             <div className="small-text">
               Already have an account?
-              <Link to="/auth/login" className="link">
-                Back to Login
-              </Link>
+              <Link to="/auth/login" className="link">Back to Login</Link>
             </div>
           </form>
+
         </div>
       </div>
     </div>
   );
-};
+}

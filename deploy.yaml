@@ -1,0 +1,10 @@
+---
+- hosts: localhost
+  connection: local
+  tasks:
+
+    - name: Apply auth-service Deployment
+      command: kubectl apply -f k8s/auth-service.yaml
+
+    - name: Apply frontend Deployment
+      command: kubectl apply -f k8s/frontend.yaml

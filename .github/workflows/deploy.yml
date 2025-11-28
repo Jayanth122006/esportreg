@@ -1,0 +1,31 @@
+name: CI-CD Pipeline
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Build frontend
+        run: |
+          cd esports-frontend-master
+          npm install
+          npm run build
+
+      - name: Build backend
+        run: |
+          cd auth-service
+          mvn package -DskipTests
+
+      - name: Build Docker images
+        run: docker-compose build
+
+      - name: Deploy to Kubernetes
+        run: |
+          kubectl apply -f k8s/

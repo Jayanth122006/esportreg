@@ -1,0 +1,7 @@
+frontend:
+  build: ./esports-frontend-master
+  container_name: esports-frontend
+  ports:
+    - "4173:80"
+  depends_on:
+    - backend

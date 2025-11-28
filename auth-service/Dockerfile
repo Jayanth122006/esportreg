@@ -1,25 +1,12 @@
-# Use an official OpenJDK 17 image as the base
-FROM openjdk:17-jdk-slim
-
-# Set the working directory inside the container
+FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
-
-# Copy the Maven wrapper files first to leverage Docker's caching
-COPY .mvn/ .mvn
-COPY mvnw pom.xml ./
-
-# Download all dependencies
-RUN ./mvnw dependency:go-offline
-
-# Copy the application source code
+COPY pom.xml .
 COPY src ./src
+RUN mvn -e -X -DskipTests clean package
 
-# Build the application into a JAR file, skipping tests for faster builds
-RUN ./mvnw package -DskipTests
+FROM eclipse-temurin:17-jdk
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
 
-# Expose the port the application runs on
 EXPOSE 8080
-
-# The command to execute when the container starts
-ENTRYPOINT ["java", "-jar", "target/auth-service-0.0.1-SNAPSHOT.jar"]
-
+ENTRYPOINT ["java","-jar","app.jar"]
